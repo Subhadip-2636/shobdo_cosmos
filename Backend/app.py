@@ -1,4 +1,4 @@
-# =========================================================
+﻿# =========================================================
 # SHOBDO BACKEND APPLICATION
 # =========================================================
 
@@ -810,6 +810,10 @@ def create_app():
         Repost,
     )
 
+    from models.point_transaction import (
+        PointTransaction,
+    )
+
 
     _models = (
 
@@ -823,6 +827,7 @@ def create_app():
         Reel,
         SavedWriting,
         Repost,
+        PointTransaction,
 
     )
 
@@ -869,6 +874,10 @@ def create_app():
 
     from routes.notification_routes import (
         notification_bp,
+    )
+
+    from routes.points_routes import (
+        points_bp,
     )
 
     from routes.document_routes import (
@@ -989,6 +998,15 @@ def create_app():
 
     app.register_blueprint(
         notification_bp
+    )
+
+
+    # =====================================================
+    # REGISTER POINTS
+    # =====================================================
+
+    app.register_blueprint(
+        points_bp
     )
 
 

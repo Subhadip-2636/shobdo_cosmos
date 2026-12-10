@@ -1780,6 +1780,22 @@ function WritingCard({
           "कहानी"
         ),
 
+      "অনুগল্প":
+        translate(
+          "categories.shortStory",
+          "অনুগল্প",
+          "Short Story",
+          "लघुकथा"
+        ),
+
+      "স্মৃতিকথা":
+        translate(
+          "categories.memoir",
+          "স্মৃতিকথা",
+          "Memoir",
+          "संस्मरण"
+        ),
+
       "অনুভূতি":
         translate(
           "categories.reflection",

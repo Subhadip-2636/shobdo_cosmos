@@ -117,6 +117,13 @@ class Writing(db.Model):
         nullable=True,
     )
 
+    publication_points_closed = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
+
     deleted_at = db.Column(
         db.DateTime(timezone=True),
         nullable=True,

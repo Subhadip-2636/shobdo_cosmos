@@ -1727,6 +1727,18 @@ function WritingDetails() {
           "Poetry"
         ),
 
+      "অনুগল্প":
+        t(
+          "categories.shortStory",
+          "Short Story"
+        ),
+
+      "স্মৃতিকথা":
+        t(
+          "categories.memoir",
+          "Memoir"
+        ),
+
       "গল্প":
         t(
           "categories.story",

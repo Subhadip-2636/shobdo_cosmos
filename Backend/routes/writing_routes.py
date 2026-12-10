@@ -38,6 +38,8 @@ from models.like import Like
 from models.tag import Tag
 from models.repost import Repost
 
+from services.points_service import award_publication_points
+
 
 # =========================================================
 # BLUEPRINT
@@ -97,6 +99,8 @@ ALLOWED_CATEGORIES = {
     "অনুভূতি",
     "প্রবন্ধ",
     "অন্যান্য",
+    "\u0985\u09a8\u09c1\u0997\u09b2\u09cd\u09aa",
+    "\u09b8\u09cd\u09ae\u09c3\u09a4\u09bf\u0995\u09a5\u09be",
 }
 
 
@@ -2973,13 +2977,18 @@ def create_writing():
             writing
         )
 
+        # Assign the database ID before creating reward references.
+        db.session.flush()
+
+        # Add publication rewards to the same transaction.
+        award_publication_points(writing)
 
         # Automatically extract + attach hashtags.
         sync_writing_tags(
             writing
         )
 
-
+        # Writing, tags, and point transactions commit atomically.
         db.session.commit()
 
 
@@ -3532,9 +3541,12 @@ def publish_writing(
             )
 
 
-        writing = get_model_item(
-            Writing,
-            writing_id,
+        # Lock the writing row to prevent concurrent reward processing.
+        writing = (
+            db.session.query(Writing)
+            .filter(Writing.id == writing_id)
+            .with_for_update()
+            .first()
         )
 
 
@@ -3592,6 +3604,9 @@ def publish_writing(
             )
 
 
+        # Award only when transitioning into published status.
+        is_first_publication = writing.status != "published"
+
         writing.status = (
             "published"
         )
@@ -3618,7 +3633,10 @@ def publish_writing(
             writing
         )
 
+        if is_first_publication:
+            award_publication_points(writing)
 
+        # Writing, tags, and rewards commit atomically.
         db.session.commit()
 
 

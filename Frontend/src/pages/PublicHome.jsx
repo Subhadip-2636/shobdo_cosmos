@@ -149,6 +149,18 @@ const PUBLIC_COPY = {
     storyDescription:
       "Fiction, memories and narratives.",
 
+
+    shortStory:
+      "Short Stories",
+
+    shortStoryDescription:
+      "Brief tales with focused plots and lasting impact.",
+
+    memoir:
+      "Memoirs",
+
+    memoirDescription:
+      "Personal memories and experiences told in the writer's voice.",
     reflection:
       "Reflections",
 
@@ -304,6 +316,18 @@ const PUBLIC_COPY = {
     storyDescription:
       "কল্পকাহিনি, স্মৃতি ও বিভিন্ন আখ্যান।",
 
+
+    shortStory:
+      "অনুগল্প",
+
+    shortStoryDescription:
+      "সংক্ষিপ্ত অথচ অর্থবহ আখ্যান।",
+
+    memoir:
+      "স্মৃতিকথা",
+
+    memoirDescription:
+      "ব্যক্তিগত স্মৃতি ও জীবনের অভিজ্ঞতার বর্ণনা।",
     reflection:
       "অনুভূতি",
 
@@ -459,6 +483,18 @@ const PUBLIC_COPY = {
     storyDescription:
       "कथा, स्मृतियाँ और जीवन की कहानियाँ।",
 
+
+    shortStory:
+      "लघुकथा",
+
+    shortStoryDescription:
+      "संक्षिप्त और प्रभावशाली कहानियाँ।",
+
+    memoir:
+      "संस्मरण",
+
+    memoirDescription:
+      "व्यक्तिगत स्मृतियों और जीवन के अनुभवों का लेखन।",
     reflection:
       "अनुभूति",
 
@@ -677,6 +713,40 @@ function PublicHome() {
 
           description:
             copy.storyDescription,
+        },
+
+        {
+          key:
+            "shortStory",
+
+          query:
+            "\u0985\u09a8\u09c1\u0997\u09b2\u09cd\u09aa",
+
+          icon:
+            BookOpen,
+
+          title:
+            copy.shortStory,
+
+          description:
+            copy.shortStoryDescription,
+        },
+
+        {
+          key:
+            "memoir",
+
+          query:
+            "\u09b8\u09cd\u09ae\u09c3\u09a4\u09bf\u0995\u09a5\u09be",
+
+          icon:
+            Feather,
+
+          title:
+            copy.memoir,
+
+          description:
+            copy.memoirDescription,
         },
 
         {

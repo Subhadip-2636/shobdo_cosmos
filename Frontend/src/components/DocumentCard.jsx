@@ -220,6 +220,18 @@ function DocumentCard({
           "Story"
         ),
 
+      "অনুগল্প":
+        t(
+          "categories.shortStory",
+          "Short Story"
+        ),
+
+      "স্মৃতিকথা":
+        t(
+          "categories.memoir",
+          "Memoir"
+        ),
+
       "অনুভূতি":
         t(
           "categories.reflection",

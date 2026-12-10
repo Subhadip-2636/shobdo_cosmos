@@ -73,6 +73,8 @@ const WRITING_CATEGORY_VALUES = [
   "",
   "কবিতা",
   "গল্প",
+  "অনুগল্প",
+  "স্মৃতিকথা",
   "অনুভূতি",
   "প্রবন্ধ",
   "অন্যান্য",
@@ -956,6 +958,24 @@ function Explore() {
           "গল্প",
           "Story",
           "कहानी"
+        ),
+
+
+      "অনুগল্প":
+        translate(
+          "categories.shortStory",
+          "অনুগল্প",
+          "Short Story",
+          "लघुकथा"
+        ),
+
+
+      "স্মৃতিকথা":
+        translate(
+          "categories.memoir",
+          "স্মৃতিকথা",
+          "Memoir",
+          "संस्मरण"
         ),
 
 
