@@ -21,6 +21,7 @@ import {
   UserPlus,
   Users,
   X,
+  Coins,
 } from "lucide-react";
 
 import {
@@ -46,6 +47,11 @@ import {
   validateProfileAvatar,
   validateProfileCover,
 } from "../api/api";
+
+import {
+  getPointsSummary,
+  getPointTransactions,
+} from "../api/points";
 
 import {
   useLanguage,
@@ -330,6 +336,18 @@ const PROFILE_COPY = {
     joined:
       "Joined",
 
+    points: "SAHITYA Points",
+    pointsBalance: "Available Balance",
+    pointsEarned: "Total Earned",
+    pointsSpent: "Total Spent",
+    pointsHistory: "Transaction History",
+    pointsEmpty: "No points transactions yet.",
+    pointsLoading: "Loading points...",
+    pointsError: "Unable to load points.",
+    pointsRetry: "Try Again",
+    pointsLoadMore: "Load More",
+    pointsEarnedLabel: "earned",
+    pointsSpentLabel: "spent",
   },
 
 
@@ -605,6 +623,18 @@ const PROFILE_COPY = {
     joined:
       "যোগ দিয়েছেন",
 
+    points: "সাহিত্য পয়েন্ট",
+    pointsBalance: "বর্তমান ব্যালেন্স",
+    pointsEarned: "মোট অর্জিত",
+    pointsSpent: "মোট ব্যয়",
+    pointsHistory: "লেনদেনের ইতিহাস",
+    pointsEmpty: "এখনও কোনো পয়েন্ট লেনদেন নেই।",
+    pointsLoading: "পয়েন্ট লোড হচ্ছে...",
+    pointsError: "পয়েন্ট লোড করা যায়নি।",
+    pointsRetry: "আবার চেষ্টা করুন",
+    pointsLoadMore: "আরও দেখুন",
+    pointsEarnedLabel: "অর্জিত",
+    pointsSpentLabel: "ব্যয়",
   },
 
 
@@ -880,6 +910,18 @@ const PROFILE_COPY = {
     joined:
       "जुड़े",
 
+    points: "साहित्य पॉइंट",
+    pointsBalance: "उपलब्ध बैलेंस",
+    pointsEarned: "कुल अर्जित",
+    pointsSpent: "कुल खर्च",
+    pointsHistory: "लेन-देन इतिहास",
+    pointsEmpty: "अभी तक कोई पॉइंट लेन-देन नहीं हुआ।",
+    pointsLoading: "पॉइंट लोड हो रहे हैं...",
+    pointsError: "पॉइंट लोड नहीं हो सके।",
+    pointsRetry: "फिर से प्रयास करें",
+    pointsLoadMore: "और देखें",
+    pointsEarnedLabel: "अर्जित",
+    pointsSpentLabel: "खर्च",
   },
 
 };
@@ -1391,6 +1433,15 @@ function WriterProfile() {
   ] = useState(
     "writings"
   );
+
+
+  const [pointsSummary, setPointsSummary] = useState(null);
+  const [pointTransactions, setPointTransactions] = useState([]);
+  const [pointsPagination, setPointsPagination] = useState(null);
+  const [pointsLoading, setPointsLoading] = useState(false);
+  const [pointsLoadingMore, setPointsLoadingMore] = useState(false);
+  const [pointsError, setPointsError] = useState("");
+  const [pointsMoreError, setPointsMoreError] = useState("");
 
 
   const [
@@ -1952,6 +2003,73 @@ function WriterProfile() {
       avatarPreviewUrl,
     ]
   );
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadPoints() {
+      if (
+        !isSelf ||
+        activeTab !== "points" ||
+        Number(profile?.id) !== userId
+      ) {
+        return;
+      }
+
+      setPointsLoading(true);
+      setPointsError("");
+      setPointsSummary(null);
+      setPointTransactions([]);
+      setPointsPagination(null);
+
+      try {
+        const [summaryData, transactionsData] =
+          await Promise.all([
+            getPointsSummary(),
+            getPointTransactions({
+              page: 1,
+              perPage: 20,
+            }),
+          ]);
+
+        if (!mounted) return;
+
+        setPointsSummary(summaryData?.points || null);
+
+        setPointTransactions(
+          Array.isArray(transactionsData?.transactions)
+            ? transactionsData.transactions
+            : []
+        );
+
+        setPointsPagination(
+          transactionsData?.pagination || null
+        );
+      } catch (error) {
+        console.error("SHOBDO POINTS ERROR:", error);
+
+        if (mounted) {
+          setPointsError(copy.pointsError);
+        }
+      } finally {
+        if (mounted) {
+          setPointsLoading(false);
+        }
+      }
+    }
+
+    loadPoints();
+
+    return () => {
+      mounted = false;
+    };
+  }, [
+    isSelf,
+    activeTab,
+    userId,
+    profile?.id,
+    copy.pointsError,
+  ]);
 
 
   useEffect(
@@ -4628,6 +4746,61 @@ function WriterProfile() {
 
   ];
 
+    async function handleLoadMorePoints() {
+
+    if (
+      !pointsPagination?.has_next ||
+      pointsLoadingMore
+    ) {
+      return;
+    }
+
+    const nextPage =
+      Number(pointsPagination.page || 1) + 1;
+
+    setPointsLoadingMore(true);
+    setPointsMoreError("");
+
+    try {
+
+      const data = await getPointTransactions({
+        page: nextPage,
+        perPage: 20,
+      });
+
+      const newTransactions =
+        Array.isArray(data?.transactions)
+          ? data.transactions
+          : [];
+
+      setPointTransactions((current) => [
+        ...current,
+        ...newTransactions,
+      ]);
+
+      setPointsPagination(
+        data?.pagination || null
+      );
+
+    } catch (error) {
+
+      console.error(
+        "SHOBDO POINTS PAGINATION ERROR:",
+        error
+      );
+
+      setPointsMoreError(
+        copy.pointsError
+      );
+
+    } finally {
+
+      setPointsLoadingMore(false);
+
+    }
+
+  }
+
 
   return (
 
@@ -6342,6 +6515,29 @@ function WriterProfile() {
 
             </button>
 
+            {isSelf && (
+              <button
+                type="button"
+                className={
+                  activeTab === "points"
+                    ? "active"
+                    : ""
+                }
+                onClick={
+                  () =>
+                    setActiveTab("points")
+                }
+              >
+
+                <Coins
+                  size={17}
+                />
+
+                {copy.points}
+
+              </button>
+            )}
+
           </nav>
 
 
@@ -6950,6 +7146,236 @@ function WriterProfile() {
                   </div>
 
                 </aside>
+
+              </section>
+
+            )
+          }
+
+                    {
+            activeTab === "points" &&
+              isSelf && (
+
+              <section className="writer-points-panel">
+
+                <div className="writer-profile-section-heading">
+
+                  <div>
+                    <p className="writer-profile-eyebrow">
+                      SHOBDO
+                    </p>
+
+                    <h2>
+                      {copy.points}
+                    </h2>
+                  </div>
+
+                  <Coins size={26} />
+
+                </div>
+
+
+                {
+                  pointsLoading && (
+
+                    <div className="writer-points-message">
+                      <Loader2 size={20} className="spin" />
+                      {copy.pointsLoading}
+                    </div>
+
+                  )
+                }
+
+
+                {
+                  !pointsLoading && pointsError && (
+
+                    <div className="writer-points-message writer-points-error">
+                      {pointsError}
+                    </div>
+
+                  )
+                }
+
+
+                {
+                  !pointsLoading &&
+                  !pointsError &&
+                  pointsSummary && (
+
+                    <>
+
+                      <div className="writer-points-summary">
+
+                        <div className="writer-points-card">
+
+                          <Coins size={22} />
+
+                          <span>
+                            {copy.pointsBalance}
+                          </span>
+
+                          <strong>
+                            {pointsSummary.balance ?? 0} SP
+                          </strong>
+
+                        </div>
+
+
+                        <div className="writer-points-card">
+
+                          <ArrowUpRight size={22} />
+
+                          <span>
+                            {copy.pointsEarned}
+                          </span>
+
+                          <strong>
+                            {pointsSummary.total_earned ?? 0} SP
+                          </strong>
+
+                        </div>
+
+
+                        <div className="writer-points-card">
+
+                          <ArrowUpRight size={22} />
+
+                          <span>
+                            {copy.pointsSpent}
+                          </span>
+
+                          <strong>
+                            {pointsSummary.total_spent ?? 0} SP
+                          </strong>
+
+                        </div>
+
+                      </div>
+
+
+                      <div className="writer-points-history">
+
+                        <h3>
+                          {copy.pointsHistory}
+                        </h3>
+
+
+                        {
+                          pointTransactions.length === 0 ? (
+
+                            <p className="writer-points-empty">
+                              {copy.pointsEmpty}
+                            </p>
+
+                          ) : (
+
+                            pointTransactions.map((transaction) => (
+
+                              <div
+                                className="writer-points-transaction"
+                                key={transaction.id}
+                              >
+
+                                <div className="writer-points-transaction-info">
+
+                                  <strong>
+                                    {
+                                      transaction.description ||
+                                      transaction.event_type
+                                    }
+                                  </strong>
+
+                                  <small>
+                                    {
+                                      transaction.created_at &&
+                                      !Number.isNaN(
+                                        new Date(
+                                          transaction.created_at
+                                        ).getTime()
+                                      )
+                                        ? new Date(
+                                            transaction.created_at
+                                          ).toLocaleDateString(
+                                            language === "bn"
+                                              ? "bn-BD"
+                                              : language === "hi"
+                                                ? "hi-IN"
+                                                : "en-IN",
+                                            {
+                                              day: "numeric",
+                                              month: "short",
+                                              year: "numeric",
+                                            }
+                                          )
+                                        : ""
+                                    }
+                                  </small>
+
+                                </div>
+
+
+                                <strong
+                                  className={
+                                    transaction.points >= 0
+                                      ? "writer-points-positive"
+                                      : "writer-points-negative"
+                                  }
+                                >
+
+                                  {transaction.points > 0 ? "+" : ""}
+                                  {transaction.points} SP
+
+                                </strong>
+
+                              </div>
+
+                            ))
+
+                          )
+                        }
+
+                                                {
+                          pointsMoreError && (
+                            <p className="writer-points-more-error">
+                              {pointsMoreError}
+                            </p>
+                          )
+                        }
+
+
+                        {
+                          pointsPagination?.has_next && (
+
+                            <button
+                              type="button"
+                              className="writer-points-load-more"
+                              onClick={handleLoadMorePoints}
+                              disabled={pointsLoadingMore}
+                            >
+
+                              {
+                                pointsLoadingMore ? (
+                                  <>
+                                    <Loader2 size={16} className="spin" />
+                                    {copy.pointsLoading}
+                                  </>
+                                ) : (
+                                  copy.pointsLoadMore
+                                )
+                              }
+
+                            </button>
+
+                          )
+                        }
+
+                      </div>
+
+                    </>
+
+                  )
+                }
 
               </section>
 
