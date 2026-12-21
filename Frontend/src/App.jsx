@@ -264,6 +264,11 @@ const WriterProfile =
       import("./pages/WriterProfile")
   );
 
+const Leaderboard =
+  lazy(
+    () =>
+      import("./pages/Leaderboard")
+  );
 
 const EditProfile =
   lazy(
@@ -1533,6 +1538,13 @@ function App() {
                 path="/explore"
                 element={
                   <Explore />
+                }
+              />
+
+              <Route
+                path="/leaderboard"
+                element={
+                  <Leaderboard />
                 }
               />
 
