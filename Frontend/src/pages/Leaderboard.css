@@ -1,0 +1,1057 @@
+/* =========================================================
+   SHOBDO LEADERBOARD
+   PREMIUM LITERARY RECOGNITION DESIGN
+========================================================= */
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+.leaderboard-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  color: #2d2722;
+  background:
+    linear-gradient(
+      180deg,
+      #fffdfa 0%,
+      #faf6ef 100%
+    );
+}
+
+
+/* =========================================================
+   SHELL
+========================================================= */
+
+.leaderboard-shell {
+  width: min(100%, 900px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: 22px 18px 80px;
+}
+
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.leaderboard-hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 20px;
+  padding: 34px 32px;
+  border: 1px solid #e5d8c8;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      circle at 90% 20%,
+      rgba(192, 148, 83, 0.19),
+      transparent 30%
+    ),
+    linear-gradient(
+      145deg,
+      #fffdfa,
+      #f5ead9
+    );
+  box-shadow:
+    0 8px 28px rgba(64, 46, 27, 0.045);
+}
+
+
+.leaderboard-hero::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  top: -145px;
+  right: -80px;
+  border: 1px solid rgba(137, 97, 39, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+
+.leaderboard-eyebrow {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 13px;
+  color: #8b6124;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+
+.leaderboard-hero h1 {
+  position: relative;
+  z-index: 1;
+  max-width: 650px;
+  margin: 0 0 11px;
+  color: #2c2621;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+
+.leaderboard-hero p {
+  position: relative;
+  z-index: 1;
+  max-width: 620px;
+  margin: 0;
+  color: #756b62;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+
+.leaderboard-hero-decoration {
+  position: absolute;
+  right: 48px;
+  bottom: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(151, 108, 43, 0.13);
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   PERIOD SELECTOR
+========================================================= */
+
+.leaderboard-periods {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 20px;
+  padding: 5px;
+  border: 1px solid #e5dbcf;
+  border-radius: 15px;
+  background: #f8f4ee;
+}
+
+
+.leaderboard-period {
+  min-width: 0;
+  min-height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #766d64;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+
+.leaderboard-period:hover {
+  background: #fffdfa;
+  color: #74501b;
+}
+
+
+.leaderboard-period.active {
+  border-color: #dec9ae;
+  background: #fffefa;
+  color: #7f571d;
+  font-weight: 850;
+  box-shadow:
+    0 3px 11px rgba(66, 47, 26, 0.05);
+}
+
+
+/* =========================================================
+   SECTION TITLES
+========================================================= */
+
+.leaderboard-section-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 15px;
+  color: #393027;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+
+.leaderboard-section-title svg {
+  flex: 0 0 auto;
+  color: #a27839;
+}
+
+
+/* =========================================================
+   SUMMARY
+========================================================= */
+
+.leaderboard-summary {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 0 3px;
+}
+
+
+.leaderboard-summary > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #685d51;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+.leaderboard-summary > div svg {
+  color: #94703a;
+}
+
+
+.leaderboard-updated {
+  color: #988d82;
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   PODIUM
+========================================================= */
+
+.leaderboard-podium-section {
+  margin-bottom: 31px;
+}
+
+
+.leaderboard-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  padding: 14px 0 0;
+}
+
+
+.leaderboard-podium-card {
+  position: relative;
+  min-width: 0;
+  min-height: 255px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 20px 12px 18px;
+  border: 1px solid #e7ddd0;
+  border-radius: 18px;
+  background:
+    linear-gradient(
+      180deg,
+      #fffefa,
+      #faf5ec
+    );
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  box-shadow:
+    0 5px 19px rgba(64, 46, 26, 0.035);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+
+
+.leaderboard-podium-card:hover {
+  transform: translateY(-5px);
+  border-color: #d7c19e;
+  box-shadow:
+    0 12px 27px rgba(64, 46, 26, 0.09);
+}
+
+
+.leaderboard-first {
+  min-height: 282px;
+  border-color: #dfc48e;
+  background:
+    radial-gradient(
+      circle at 50% 0,
+      rgba(217, 179, 94, 0.18),
+      transparent 48%
+    ),
+    linear-gradient(
+      180deg,
+      #fffdf5,
+      #f8eedb
+    );
+  box-shadow:
+    0 8px 25px rgba(151, 108, 43, 0.09);
+}
+
+
+.leaderboard-second {
+  border-color: #ddd8d1;
+  background:
+    linear-gradient(
+      180deg,
+      #fffefe,
+      #f4f1ed
+    );
+}
+
+
+.leaderboard-third {
+  border-color: #e3d0bd;
+  background:
+    linear-gradient(
+      180deg,
+      #fffdfa,
+      #f7eee5
+    );
+}
+
+
+.leaderboard-podium-icon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: #f0e4cc;
+  color: #946a2a;
+}
+
+
+.leaderboard-second .leaderboard-podium-icon {
+  background: #e9e6e1;
+  color: #77736c;
+}
+
+
+.leaderboard-third .leaderboard-podium-icon {
+  background: #f0dfd0;
+  color: #986d49;
+}
+
+
+.leaderboard-podium-rank {
+  margin-bottom: 12px;
+  color: #8a672e;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+
+.leaderboard-second .leaderboard-podium-rank {
+  color: #77736c;
+}
+
+
+.leaderboard-third .leaderboard-podium-rank {
+  color: #986d49;
+}
+
+
+/* =========================================================
+   AVATARS
+========================================================= */
+
+.leaderboard-avatar {
+  width: 45px;
+  height: 45px;
+  flex: 0 0 45px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid #e6d7c3;
+  border-radius: 50%;
+  background: #f2e8d9;
+  color: #78551f;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+
+.leaderboard-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+
+.leaderboard-avatar-large {
+  width: 69px;
+  height: 69px;
+  flex-basis: 69px;
+  margin-bottom: 12px;
+  border: 3px solid #e2c78e;
+  background: #f5ead5;
+  font-size: 18px;
+  box-shadow:
+    0 4px 13px rgba(104, 76, 34, 0.12);
+}
+
+
+.leaderboard-second .leaderboard-avatar-large {
+  border-color: #d6d2cb;
+}
+
+
+.leaderboard-third .leaderboard-avatar-large {
+  border-color: #dfc1a6;
+}
+
+
+/* =========================================================
+   PODIUM WRITER DETAILS
+========================================================= */
+
+.leaderboard-writer-name {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  color: #393027;
+  font-size: 12px;
+  font-weight: 850;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.leaderboard-username {
+  max-width: 100%;
+  overflow: hidden;
+  margin-top: 3px;
+  color: #968a7d;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.leaderboard-podium-points {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 14px;
+  color: #8c6325;
+}
+
+
+.leaderboard-podium-points strong {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+
+.leaderboard-podium-points span {
+  color: #8e8172;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+
+.leaderboard-profile-arrow {
+  position: absolute;
+  right: 11px;
+  bottom: 10px;
+  color: #b19a79;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+
+.leaderboard-podium-card:hover
+.leaderboard-profile-arrow {
+  opacity: 1;
+}
+
+
+/* =========================================================
+   RANKINGS LIST
+========================================================= */
+
+.leaderboard-rankings {
+  margin-top: 25px;
+}
+
+
+.leaderboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+
+.leaderboard-row {
+  min-width: 0;
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 15px;
+  border: 1px solid #e8ded2;
+  border-radius: 14px;
+  background: #fffefa;
+  color: inherit;
+  text-decoration: none;
+  box-shadow:
+    0 3px 12px rgba(64, 46, 26, 0.025);
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+
+.leaderboard-row:hover {
+  transform: translateY(-2px);
+  border-color: #d7c19e;
+  background: #fffdf8;
+  box-shadow:
+    0 7px 19px rgba(64, 46, 26, 0.06);
+}
+
+
+.leaderboard-row-rank {
+  width: 29px;
+  flex: 0 0 29px;
+  color: #8b6a38;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+
+
+.leaderboard-row .leaderboard-avatar {
+  width: 46px;
+  height: 46px;
+  flex-basis: 46px;
+}
+
+
+.leaderboard-row-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+
+.leaderboard-row-info strong {
+  overflow: hidden;
+  color: #393027;
+  font-size: 11px;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.leaderboard-row-info span {
+  overflow: hidden;
+  color: #988d82;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.leaderboard-row-points {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #8c6325;
+}
+
+
+.leaderboard-row-points strong {
+  font-size: 13px;
+  font-weight: 900;
+}
+
+
+.leaderboard-row-points span {
+  color: #8e8172;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+
+.leaderboard-row-arrow {
+  flex: 0 0 auto;
+  color: #b5a28a;
+}
+
+
+/* =========================================================
+   LOADING / EMPTY / ERROR
+========================================================= */
+
+.leaderboard-state {
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 35px 24px;
+  border: 1px solid #e7ddd1;
+  border-radius: 18px;
+  background:
+    linear-gradient(
+      180deg,
+      #fffefa,
+      #fffdf9
+    );
+  color: #8b8178;
+  text-align: center;
+  box-shadow:
+    0 5px 20px rgba(64, 46, 26, 0.035);
+}
+
+
+.leaderboard-state > svg {
+  color: #a0773d;
+}
+
+
+.leaderboard-state h2 {
+  margin: 4px 0 0;
+  color: #342d27;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+
+.leaderboard-state p {
+  max-width: 480px;
+  margin: 0;
+  color: #82786f;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+
+.leaderboard-error > svg {
+  color: #b56b51;
+}
+
+
+.leaderboard-state button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 7px;
+  padding: 0 15px;
+  border: 1px solid #d6c1a5;
+  border-radius: 9px;
+  background: #fffdfa;
+  color: #78521d;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+
+.leaderboard-state button:hover {
+  background: #f8efe3;
+}
+
+
+.leaderboard-spin {
+  color: #916525;
+  animation:
+    leaderboardSpin
+    0.8s
+    linear
+    infinite;
+}
+
+
+@keyframes leaderboardSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.leaderboard-page button:focus-visible,
+.leaderboard-page a:focus-visible {
+  outline: 3px solid rgba(145, 102, 38, 0.22);
+  outline-offset: 3px;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 760px) {
+
+  .leaderboard-shell {
+    padding: 16px 13px 80px;
+  }
+
+
+  .leaderboard-hero {
+    padding: 27px 23px;
+    border-radius: 18px;
+  }
+
+
+  .leaderboard-hero h1 {
+    font-size: 31px;
+  }
+
+
+  .leaderboard-hero-decoration {
+    right: 25px;
+  }
+
+
+  .leaderboard-podium {
+    gap: 9px;
+  }
+
+
+  .leaderboard-podium-card {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+  .leaderboard-shell {
+    padding: 9px 10px 90px;
+  }
+
+
+  .leaderboard-hero {
+    margin-bottom: 13px;
+    padding: 23px 18px;
+    border-radius: 16px;
+  }
+
+
+  .leaderboard-eyebrow {
+    font-size: 8px;
+  }
+
+
+  .leaderboard-hero h1 {
+    font-size: 27px;
+  }
+
+
+  .leaderboard-hero p {
+    max-width: 95%;
+    font-size: 11px;
+  }
+
+
+  .leaderboard-hero-decoration {
+    right: 7px;
+    bottom: 8px;
+    opacity: 0.6;
+  }
+
+
+  .leaderboard-hero-decoration svg {
+    width: 67px;
+    height: 67px;
+  }
+
+
+  .leaderboard-periods {
+    gap: 4px;
+    padding: 4px;
+    border-radius: 13px;
+  }
+
+
+  .leaderboard-period {
+    min-height: 43px;
+    padding: 0 5px;
+    font-size: 9px;
+  }
+
+
+  .leaderboard-summary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+
+
+  .leaderboard-podium-section {
+    margin-bottom: 25px;
+  }
+
+
+  .leaderboard-section-title {
+    font-size: 17px;
+  }
+
+
+  .leaderboard-podium {
+    gap: 6px;
+    padding-top: 7px;
+  }
+
+
+  .leaderboard-podium-card {
+    min-height: 222px;
+    padding: 14px 5px 13px;
+    border-radius: 13px;
+  }
+
+
+  .leaderboard-first {
+    min-height: 240px;
+  }
+
+
+  .leaderboard-podium-icon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 7px;
+  }
+
+
+  .leaderboard-podium-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+
+  .leaderboard-podium-rank {
+    min-height: 23px;
+    margin-bottom: 8px;
+    font-size: 7px;
+  }
+
+
+  .leaderboard-avatar-large {
+    width: 54px;
+    height: 54px;
+    flex-basis: 54px;
+    margin-bottom: 9px;
+    font-size: 15px;
+  }
+
+
+  .leaderboard-writer-name {
+    font-size: 9px;
+  }
+
+
+  .leaderboard-username {
+    font-size: 7px;
+  }
+
+
+  .leaderboard-podium-points {
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 10px;
+  }
+
+
+  .leaderboard-podium-points svg {
+    width: 11px;
+    height: 11px;
+  }
+
+
+  .leaderboard-podium-points strong {
+    font-size: 12px;
+  }
+
+
+  .leaderboard-podium-points span {
+    font-size: 7px;
+  }
+
+
+  .leaderboard-row {
+    min-height: 67px;
+    gap: 9px;
+    padding: 10px 9px;
+    border-radius: 12px;
+  }
+
+
+  .leaderboard-row-rank {
+    width: 22px;
+    flex-basis: 22px;
+    font-size: 11px;
+  }
+
+
+  .leaderboard-row .leaderboard-avatar {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+    font-size: 11px;
+  }
+
+
+  .leaderboard-row-info strong {
+    font-size: 10px;
+  }
+
+
+  .leaderboard-row-info span {
+    font-size: 8px;
+  }
+
+
+  .leaderboard-row-points {
+    gap: 3px;
+  }
+
+
+  .leaderboard-row-points svg {
+    width: 12px;
+    height: 12px;
+  }
+
+
+  .leaderboard-row-points strong {
+    font-size: 11px;
+  }
+
+
+  .leaderboard-row-points span {
+    font-size: 7px;
+  }
+
+
+  .leaderboard-row-arrow {
+    width: 14px;
+    height: 14px;
+  }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 390px) {
+
+  .leaderboard-podium {
+    gap: 4px;
+  }
+
+
+  .leaderboard-podium-card {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+
+  .leaderboard-writer-name {
+    font-size: 8px;
+  }
+
+
+  .leaderboard-row {
+    gap: 7px;
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+
+  .leaderboard-row-points span {
+    display: none;
+  }
+
+}
+
+
+/* =========================================================
+   TOUCH
+========================================================= */
+
+@media (hover: none) and (pointer: coarse) {
+
+  .leaderboard-podium-card:hover,
+  .leaderboard-row:hover {
+    transform: none;
+  }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .leaderboard-podium-card,
+  .leaderboard-row,
+  .leaderboard-period {
+    transition: none;
+  }
+
+
+  .leaderboard-spin {
+    animation: none;
+  }
+
+}

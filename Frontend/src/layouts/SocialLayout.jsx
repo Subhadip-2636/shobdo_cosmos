@@ -10,6 +10,7 @@ import {
   BookOpen,
   Clapperboard,
   Compass,
+  Trophy,
   Feather,
   Film,
   Home,
@@ -388,6 +389,14 @@ export default function SocialLayout({
         "অন্বেষণ",
         "Explore",
         "एक्सप्लोर"
+      ),
+
+    leaderboard:
+      translate(
+        "navbar.leaderboard",
+        "লিডারবোর্ড",
+        "Leaderboard",
+        "लीडरबोर्ड"
       ),
 
     video:
@@ -1365,13 +1374,15 @@ export default function SocialLayout({
                 }
               />
 
-              <SidebarLink
-                to="/videos"
-                icon={Film}
-                label={
-                  labels.video
-                }
-              />
+              {authenticated && (
+                <SidebarLink
+                  to="/leaderboard"
+                  icon={Trophy}
+                  label={
+                    labels.leaderboard
+                  }
+                />
+              )}
 
               <SidebarLink
                 to="/search"

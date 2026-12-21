@@ -238,12 +238,45 @@ export async function getPointTransactions({
 }
 
 // ---------------------------------------------------------
+// GET POINTS LEADERBOARD
+//
+// GET /api/points/leaderboard
+// ---------------------------------------------------------
+
+export async function getPointsLeaderboard({
+  period = "all_time",
+  signal,
+} = {}) {
+  const validPeriods = [
+    "all_time",
+    "monthly",
+    "weekly",
+  ];
+
+  if (!validPeriods.includes(period)) {
+    throw new Error(
+      "Invalid leaderboard period."
+    );
+  }
+
+  const params = new URLSearchParams({
+    period,
+  });
+
+  return pointsRequest(
+    `/leaderboard?${params.toString()}`,
+    { signal }
+  );
+}
+
+// ---------------------------------------------------------
 // DEFAULT EXPORT
 // ---------------------------------------------------------
 
 const pointsApi = {
   getPointsSummary,
   getPointTransactions,
+  getPointsLeaderboard,
 };
 
 export default pointsApi;
