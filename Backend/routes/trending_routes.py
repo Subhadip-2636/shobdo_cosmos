@@ -4,19 +4,17 @@
 
 from datetime import datetime, timedelta, timezone
 
-from flask import (
-    Blueprint,
-    jsonify,
-    request,
-)
+from flask import Blueprint, jsonify, request
+from sqlalchemy import func
+from sqlalchemy.orm import joinedload
 
 from database import db
-
+from models.comment import Comment
+from models.like import Like
+from models.repost import Repost
+from models.tag import Tag, writing_tags
+from models.user import User
 from models.writing import Writing
-from models.tag import (
-    Tag,
-    writing_tags,
-)
 
 
 # =========================================================
@@ -150,6 +148,103 @@ def parse_period_days():
 
 
     return period_days
+
+
+# =========================================================
+# BUILD TRENDING ENGAGEMENT SUBQUERIES
+# =========================================================
+
+def build_trending_engagement_subqueries(
+    cutoff,
+):
+
+    # -----------------------------------------------------
+    # RECENT LIKES
+    # -----------------------------------------------------
+
+    likes_query = (
+        db.session.query(
+            Like.writing_id.label(
+                "writing_id"
+            ),
+            func.count(
+                Like.id
+            ).label(
+                "likes_count"
+            ),
+        )
+        .filter(
+            Like.created_at >= cutoff
+        )
+        .group_by(
+            Like.writing_id
+        )
+        .subquery()
+    )
+
+
+    # -----------------------------------------------------
+    # RECENT TOP-LEVEL COMMENTS
+    # Replies are intentionally excluded.
+    # -----------------------------------------------------
+
+    comments_query = (
+        db.session.query(
+            Comment.writing_id.label(
+                "writing_id"
+            ),
+            func.count(
+                Comment.id
+            ).label(
+                "comments_count"
+            ),
+        )
+        .filter(
+            Comment.created_at >= cutoff,
+            Comment.parent_id.is_(None),
+        )
+        .group_by(
+            Comment.writing_id
+        )
+        .subquery()
+    )
+
+
+    # -----------------------------------------------------
+    # RECENT REPOSTS
+    # Removed reposts are automatically excluded because
+    # the repost records are physically deleted.
+    # -----------------------------------------------------
+
+    reposts_query = (
+        db.session.query(
+            Repost.writing_id.label(
+                "writing_id"
+            ),
+            func.count(
+                Repost.id
+            ).label(
+                "reposts_count"
+            ),
+        )
+        .filter(
+            Repost.created_at >= cutoff
+        )
+        .group_by(
+            Repost.writing_id
+        )
+        .subquery()
+    )
+
+
+    return (
+        likes_query,
+        comments_query,
+        reposts_query,
+    )
+
+
+# =========================================================
 
 
 # =========================================================
@@ -621,5 +716,280 @@ def get_topic_summary(
 
         return error_response(
             "Unable to load this topic.",
+            500,
+        )
+
+# =========================================================
+# TRENDING WRITINGS
+# =========================================================
+
+@trending_bp.route(
+    "/writings",
+    methods=["GET"],
+)
+def get_trending_writings():
+
+    try:
+
+        # -------------------------------------------------
+        # CONFIGURATION
+        # -------------------------------------------------
+
+        limit = parse_limit()
+
+        period_days = (
+            parse_period_days()
+        )
+
+        # This endpoint ranks engagement within a
+        # selected recent period.
+        if period_days is None:
+            period_days = DEFAULT_PERIOD_DAYS
+
+        cutoff = (
+            datetime.now(timezone.utc)
+            - timedelta(days=period_days)
+        )
+
+
+        # -------------------------------------------------
+        # ENGAGEMENT AGGREGATIONS
+        # -------------------------------------------------
+
+        (
+            likes_query,
+            comments_query,
+            reposts_query,
+        ) = build_trending_engagement_subqueries(
+            cutoff
+        )
+
+
+        # -------------------------------------------------
+        # TRENDING SCORE
+        #
+        # Likes    = 3 points
+        # Comments = 5 points
+        # Reposts  = 4 points
+        # -------------------------------------------------
+
+        likes_count = func.coalesce(
+            likes_query.c.likes_count,
+            0,
+        )
+
+        comments_count = func.coalesce(
+            comments_query.c.comments_count,
+            0,
+        )
+
+        reposts_count = func.coalesce(
+            reposts_query.c.reposts_count,
+            0,
+        )
+
+        trending_score = (
+            (likes_count * 3)
+            +
+            (comments_count * 5)
+            +
+            (reposts_count * 4)
+        )
+
+
+        # -------------------------------------------------
+        # FETCH RANKED WRITINGS
+        # -------------------------------------------------
+
+        results = (
+            db.session.query(
+                Writing,
+                likes_count.label(
+                    "likes_count"
+                ),
+                comments_count.label(
+                    "comments_count"
+                ),
+                reposts_count.label(
+                    "reposts_count"
+                ),
+                trending_score.label(
+                    "trending_score"
+                ),
+            )
+
+            .join(
+                User,
+                User.id == Writing.user_id,
+            )
+
+            .outerjoin(
+                likes_query,
+                likes_query.c.writing_id
+                == Writing.id,
+            )
+
+            .outerjoin(
+                comments_query,
+                comments_query.c.writing_id
+                == Writing.id,
+            )
+
+            .outerjoin(
+                reposts_query,
+                reposts_query.c.writing_id
+                == Writing.id,
+            )
+
+            .options(
+                joinedload(
+                    Writing.author
+                )
+            )
+
+            .filter(
+                Writing.status == "published",
+                Writing.deleted_at.is_(None),
+                User.is_active.is_(True),
+                trending_score > 0,
+            )
+
+            .order_by(
+                trending_score.desc(),
+                Writing.published_at.desc(),
+                Writing.id.desc(),
+            )
+
+            .limit(limit)
+
+            .all()
+        )
+
+
+        # -------------------------------------------------
+        # SERIALIZE RESULTS
+        # -------------------------------------------------
+
+        writings = []
+
+        for (
+            writing,
+            likes,
+            comments,
+            reposts,
+            score,
+        ) in results:
+
+            author = writing.author
+
+            writings.append({
+
+                "id":
+                    writing.id,
+
+                "title":
+                    writing.title,
+
+                "content":
+                    writing.content,
+
+                "category":
+                    writing.category,
+
+                "language":
+                    writing.language,
+
+                "status":
+                    writing.status,
+
+                "user_id":
+                    writing.user_id,
+
+                "author": {
+
+                    "id":
+                        author.id,
+
+                    "name":
+                        author.name,
+
+                    "username":
+                        author.username,
+
+                    "avatar_url":
+                        author.avatar_url,
+
+                } if author else None,
+
+                "created_at":
+                    (
+                        writing.created_at.isoformat()
+                        if writing.created_at
+                        else None
+                    ),
+
+                "published_at":
+                    (
+                        writing.published_at.isoformat()
+                        if writing.published_at
+                        else None
+                    ),
+
+                "likes_count":
+                    int(likes),
+
+                "comments_count":
+                    int(comments),
+
+                "reposts_count":
+                    int(reposts),
+
+                "shares_count":
+                    int(writing.shares_count or 0),
+
+                "share_count":
+                    int(writing.shares_count or 0),
+
+                "trending_score":
+                    int(score),
+
+            })
+
+
+        # -------------------------------------------------
+        # RESPONSE
+        # -------------------------------------------------
+
+        return jsonify({
+
+            "success":
+                True,
+
+            "period_days":
+                period_days,
+
+            "limit":
+                limit,
+
+            "total":
+                len(writings),
+
+            "writings":
+                writings,
+
+        }), 200
+
+
+    except Exception as error:
+
+        db.session.rollback()
+
+        print(
+            "GET TRENDING WRITINGS ERROR:",
+            error,
+        )
+
+        return error_response(
+            "Unable to load trending writings.",
             500,
         )
